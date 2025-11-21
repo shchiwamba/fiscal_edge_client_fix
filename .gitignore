@@ -1,0 +1,20 @@
+## Ignore Visual Studio temporary files
+.vs/
+*.user
+*.suo
+
+## Build results
+bin/
+obj/
+Debug/
+Release/
+
+## Other common ignores
+*.log
+*.cache
+*.pdb
+*.mdb
+
+## NuGet packages
+packages/
+*.nupkg
