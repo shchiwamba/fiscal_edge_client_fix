@@ -173,20 +173,21 @@
             this.historyLinesToolStripMenuItem,
             this.inventoryToolStripMenuItem});
             this.fixToolStripMenuItem.Name = "fixToolStripMenuItem";
-            this.fixToolStripMenuItem.Size = new System.Drawing.Size(34, 20);
+            this.fixToolStripMenuItem.Size = new System.Drawing.Size(33, 20);
             this.fixToolStripMenuItem.Text = "Fix";
+            this.fixToolStripMenuItem.Visible = false;
             // 
             // historyLinesToolStripMenuItem
             // 
             this.historyLinesToolStripMenuItem.Name = "historyLinesToolStripMenuItem";
-            this.historyLinesToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.historyLinesToolStripMenuItem.Size = new System.Drawing.Size(139, 22);
             this.historyLinesToolStripMenuItem.Text = "HistoryLines";
             this.historyLinesToolStripMenuItem.Click += new System.EventHandler(this.historyLinesToolStripMenuItem_Click);
             // 
             // inventoryToolStripMenuItem
             // 
             this.inventoryToolStripMenuItem.Name = "inventoryToolStripMenuItem";
-            this.inventoryToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.inventoryToolStripMenuItem.Size = new System.Drawing.Size(139, 22);
             this.inventoryToolStripMenuItem.Text = "Inventory";
             this.inventoryToolStripMenuItem.Click += new System.EventHandler(this.inventoryToolStripMenuItem_Click);
             // 
@@ -202,6 +203,7 @@
             this.Controls.Add(this.menuStrip2);
             this.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.MainMenuStrip = this.menuStrip1;
             this.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.Name = "MainForm";

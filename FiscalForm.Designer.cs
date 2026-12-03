@@ -28,10 +28,12 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FiscalForm));
             this.panel1 = new System.Windows.Forms.Panel();
             this.lblBranchId = new System.Windows.Forms.Label();
             this.lblTerminalId = new System.Windows.Forms.Label();
             this.panel2 = new System.Windows.Forms.Panel();
+            this.buttonUpload = new System.Windows.Forms.Button();
             this.buttonDown = new System.Windows.Forms.Button();
             this.buttonFetch = new System.Windows.Forms.Button();
             this.label1 = new System.Windows.Forms.Label();
@@ -41,7 +43,6 @@
             this.listBoxItems = new System.Windows.Forms.ListBox();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
             this.textBox1 = new System.Windows.Forms.TextBox();
-            this.buttonUpload = new System.Windows.Forms.Button();
             this.panel1.SuspendLayout();
             this.panel2.SuspendLayout();
             this.panel3.SuspendLayout();
@@ -89,6 +90,16 @@
             this.panel2.Name = "panel2";
             this.panel2.Size = new System.Drawing.Size(854, 58);
             this.panel2.TabIndex = 8;
+            // 
+            // buttonUpload
+            // 
+            this.buttonUpload.Location = new System.Drawing.Point(447, 14);
+            this.buttonUpload.Name = "buttonUpload";
+            this.buttonUpload.Size = new System.Drawing.Size(90, 31);
+            this.buttonUpload.TabIndex = 14;
+            this.buttonUpload.Text = "Upload Invoice";
+            this.buttonUpload.UseVisualStyleBackColor = true;
+            this.buttonUpload.Click += new System.EventHandler(this.buttonUpload_Click);
             // 
             // buttonDown
             // 
@@ -174,16 +185,6 @@
             this.textBox1.Size = new System.Drawing.Size(408, 277);
             this.textBox1.TabIndex = 0;
             // 
-            // buttonUpload
-            // 
-            this.buttonUpload.Location = new System.Drawing.Point(447, 14);
-            this.buttonUpload.Name = "buttonUpload";
-            this.buttonUpload.Size = new System.Drawing.Size(90, 31);
-            this.buttonUpload.TabIndex = 14;
-            this.buttonUpload.Text = "Upload Invoice";
-            this.buttonUpload.UseVisualStyleBackColor = true;
-            this.buttonUpload.Click += new System.EventHandler(this.buttonUpload_Click);
-            // 
             // FiscalForm
             // 
             this.ClientSize = new System.Drawing.Size(881, 495);
@@ -191,6 +192,7 @@
             this.Controls.Add(this.panel2);
             this.Controls.Add(this.panel1);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Name = "FiscalForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Load += new System.EventHandler(this.FiscalForm_Load);

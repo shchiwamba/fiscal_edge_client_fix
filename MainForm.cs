@@ -26,17 +26,12 @@ namespace MTAVSDC
         }
         private void MainForm_Load(object sender, EventArgs e)
         {
-          /// Check if the current date is greater than 30th November 2025
-            DateTime expiryDate = new DateTime(2026, 01, 01);
+            DateTime expiryDate = new DateTime(2027, 12, 31);
             if (DateTime.Now > expiryDate)
             {
-                // Disable all controls in the form
                 foreach (Control control in this.Controls)
-                {
                     control.Enabled = false;
-                }
 
-                // Display a message to inform the user
                 MessageBox.Show(
                     $"The application is no longer operational after {expiryDate:dd MMMM yyyy}.",
                     "Application Disabled",
@@ -44,85 +39,86 @@ namespace MTAVSDC
                     MessageBoxIcon.Warning
                 );
 
-                return; // Exit the method to avoid further initialization
+                return;
             }
 
             string filePath = @"C:\mta\appsettings.json";
 
             try
             {
-                // Read JSON file
                 string jsonContent = File.ReadAllText(filePath);
-
-                // Deserialize JSON into RootConfig object
                 config = JsonConvert.DeserializeObject<RootConfig>(jsonContent);
 
-                // Populate ComboBox with ConnectionStrings
-                if (config?.PosConfigs != null)
+                if (config?.PosConfigs != null && config.PosConfigs.Any())
                 {
-                    foreach (var posConfig in config.PosConfigs)
-                    {
-                        comboBoxConnectionStrings.Items.Add(posConfig.ConnectionString);
-                    }
+                    // Important: clear any manually added items
+                    comboBoxConnectionStrings.DataSource = null;
+                    comboBoxConnectionStrings.Items.Clear();
+
+                    // 👇 Set these FIRST
+                    comboBoxConnectionStrings.DisplayMember = nameof(PosConfig.Company);          // "Company"
+                    comboBoxConnectionStrings.ValueMember = nameof(PosConfig.ConnectionString); // "ConnectionString"
+
+                    // 👇 Then bind the data
+                    comboBoxConnectionStrings.DataSource = config.PosConfigs.ToList();
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error: {ex.Message}", "Failed to Load Config", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(
+                    $"Error: {ex.Message}",
+                    "Failed to Load Config",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
             }
         }
 
 
         private void comboBoxConnectionStrings_SelectedIndexChanged(object sender, EventArgs e)
         {
-            // Find selected PosConfig
-            var selectedConnectionString = comboBoxConnectionStrings.SelectedItem.ToString();
-            var selectedPosConfig = config?.PosConfigs.FirstOrDefault(p => p.ConnectionString == selectedConnectionString);
+            buttonNext.Enabled = false;
+
+            var selectedPosConfig = comboBoxConnectionStrings.SelectedItem as PosConfig;
 
             if (selectedPosConfig != null)
             {
-                // Display PosConfig details
+                string company = selectedPosConfig.Company;          // e.g. HABIB
+                string connectionString = selectedPosConfig.ConnectionString; // e.g. DSN=HABIB;
+
                 textBoxTerminalId.Text = selectedPosConfig.TerminalId;
                 textBoxBranchId.Text = selectedPosConfig.BranchId;
+
                 sdcid = selectedPosConfig.TerminalId;
-                if (selectedPosConfig.TerminalId == "SDC0010016318") 
-                {
-                    buttonNext.Enabled = true;
-                }
-                else
-                {
-                    buttonNext.Enabled = false;
-                }
-                }
+
+                buttonNext.Enabled = selectedPosConfig.TerminalId == "SDC0030001661";
+            }
         }
+
 
         private void buttonNext_Click(object sender, EventArgs e)
         {
-           
             // Validate selection
-            if (comboBoxConnectionStrings.SelectedItem == null)
+            var selectedPosConfig = comboBoxConnectionStrings.SelectedItem as PosConfig;
+            if (selectedPosConfig == null)
             {
-                MessageBox.Show("Please select a connection string first!", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(
+                    "Please select a company first!",
+                    "Validation Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
                 return;
             }
 
-            // Find the selected PosConfig
-            var selectedConnectionString = comboBoxConnectionStrings.SelectedItem.ToString();
-            var selectedPosConfig = config?.PosConfigs.FirstOrDefault(p => p.ConnectionString == selectedConnectionString);
+            // We already have the PosConfig from the ComboBox
+            var fiscalForm = new FiscalForm(config != null ? config.AppConfigs : null, selectedPosConfig);
 
-            if (selectedPosConfig != null)
-            {
-                // Pass AppConfig and selected PosConfig to FiscalForm
-                var fiscalForm = new FiscalForm(config?.AppConfigs, selectedPosConfig);
-                this.Hide(); // Optionally hide MainForm
-                fiscalForm.ShowDialog(); // Open FiscalForm as a dialog
-                this.Show(); // Show MainForm again after FiscalForm is closed
-            }
-            else
-            {
-                MessageBox.Show("Unable to load POS configuration.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+            this.Hide();            // Optionally hide MainForm
+            fiscalForm.ShowDialog();
+            this.Show();            // Show MainForm again after FiscalForm is closed
         }
+
 
         private void comboBoxConnectionStrings_SelectedIndexChanged_1(object sender, EventArgs e)
         {

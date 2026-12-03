@@ -36,59 +36,83 @@ namespace MTAVSDC
         {
             lblTerminalId.Text = $"Terminal ID: {posConfig?.TerminalId ?? "N/A"}";
             lblBranchId.Text = $"Branch ID: {posConfig?.BranchId ?? "N/A"}";
+            this.Text = $"Company Name: {posConfig?.Company ?? "N/A"}";
             buttonDown.Enabled = false;
             buttonUpload.Enabled = false;
         }
 
         private async void buttonFetch_Click(object sender, EventArgs e)
         {
-            // Invoice Number Input
+            // Disable buttons to prevent double-clicks during processing
+            buttonFetch.Enabled = false;
             buttonDown.Enabled = false;
             buttonUpload.Enabled = false;
-            textBox1.Clear();
-            listBoxItems.Items.Clear();
-            string invoiceNumber = textBoxInvoiceNumber.Text.Trim();
-            if (string.IsNullOrEmpty(invoiceNumber))
-            {
-                MessageBox.Show("Please enter a valid Invoice Number.", "Input Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
 
             try
             {
-                // Attempt to fetch the invoice from the database
+                // Clear previous UI data
+                textBox1.Clear();
+                listBoxItems.Items.Clear();
+
+                // Invoice Number Input
+                string invoiceNumber = textBoxInvoiceNumber.Text.Trim();
+                if (string.IsNullOrEmpty(invoiceNumber))
+                {
+                    MessageBox.Show(
+                        "Please enter a valid Invoice Number.",
+                        "Input Error",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning
+                    );
+                    return;
+                }
+
+                // Try to fetch from database
                 var invoiceFromDb = FetchInvoiceFromDatabase(invoiceNumber);
 
                 if (invoiceFromDb != null)
                 {
-
+                    // Store and display invoice from DB
                     fiscalInfo = invoiceFromDb;
-                  
-                    // Display the invoice details from the database
                     DisplayInvoiceDetails(invoiceFromDb);
-                   
+
+                    // Optionally also fetch/update from API
                     await FetchInvoiceAsync();
 
-                   
                     return;
                 }
-                else
-                {
 
-                    // If not found in the database, fetch from the API
-                    var result = MessageBox.Show("No Fiscal Information found for this invoice in the database. Would you like to fetch it from the API?",
-                                                 "Fetch from API", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-                        
-                    if (result == DialogResult.Yes)
-                    {
-                        await FetchInvoiceAsync();
-                        return;
-                    }
+                // Not found in DB: ask if we should fetch from API
+                var result = MessageBox.Show(
+                    "No Fiscal Information found for this invoice in the database. " +
+                    "Would you like to fetch it from the API?",
+                    "Fetch from API",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question
+                );
+
+                if (result == DialogResult.Yes)
+                {
+                    await FetchInvoiceAsync();
+                    return;
                 }
+                // If No, just exit silently
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"An error occurred: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(
+                    "An error occurred: " + ex.Message,
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
+            }
+            finally
+            {
+                // Always re-enable buttons
+                buttonFetch.Enabled = true;
+                buttonDown.Enabled = true;
+                buttonUpload.Enabled = true;
             }
         }
 
